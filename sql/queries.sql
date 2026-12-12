@@ -69,3 +69,12 @@ FROM credit_notes c
 JOIN invoices i  ON i.invoice_no = c.invoice_no
 JOIN companies b ON b.company_id = i.buyer_id
 ORDER BY c.issue_date;
+
+-- Q11. Top buyer by purchases in each month (window function PARTITION BY)
+WITH monthly AS (
+    SELECT substr(i.issue_date, 1, 7) AS month, b.name AS buyer, SUM(i.amount) AS purchases,
+           RANK() OVER (PARTITION BY substr(i.issue_date, 1, 7) ORDER BY SUM(i.amount) DESC) AS rnk
+    FROM invoices i JOIN companies b ON b.company_id = i.buyer_id
+    GROUP BY month, buyer
+)
+SELECT month, buyer, purchases FROM monthly WHERE rnk = 1 ORDER BY month;
