@@ -1,0 +1,12 @@
+=== DOC 1 ===
+Invoice INV-1001 issued by Apex Traders Pvt Ltd to Nova Retail on 12/03/2025. Amount due: Rs 45,000.00. Payment due by 30/03/2025.
+=== DOC 2 ===
+Invoice INV-1002 issued by Apex Traders Pvt Ltd to Bluewave Foods on 18/03/2025. Amount due: Rs 1,20,500.00. Payment due by 15/04/2025.
+=== DOC 3 ===
+Receipt RCT-2001 from Nova Retail to Apex Traders Pvt Ltd dated 28/03/2025 for Rs 45,000.00 against INV-1001.
+=== DOC 4 ===
+Invoice INV-1003 issued by Zenith Supplies Ltd to Nova Retail on 02/04/2025. Amount due: Rs 78,250.50. Payment due by 30/04/2025.
+=== DOC 5 ===
+Receipt RCT-2002 from Bluewave Foods to Apex Traders Pvt Ltd dated 20/04/2025 for Rs 60,000.00 against INV-1002.
+=== DOC 6 ===
+Invoice INV-1004 issued by Zenith Supplies Ltd to Bluewave Foods on 10/04/2025. Amount due: Rs 32,000.00. Payment due by 10/05/2025.
