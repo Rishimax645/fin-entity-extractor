@@ -16,3 +16,12 @@ def test_credit_note():
     rec = [r for r in extract_all("data/sample_docs.txt") if r["doc_type"] == "credit_note"][0]
     assert rec["doc_no"] == "CRN-3001" and rec["ref_invoice"] == "INV-1003"
     assert rec["amount"] == 8250.5 and rec["reason"] == "returned goods"
+
+def test_export(tmp_path):
+    import csv, sqlite3
+    from load_db import build
+    from export_report import export
+    out = export(build(str(tmp_path / "t.db")), str(tmp_path / "r.csv"))
+    rows = list(csv.reader(open(out)))
+    assert rows[0] == ["invoice_no", "amount", "paid", "credited", "balance"]
+    assert len(rows) == 7

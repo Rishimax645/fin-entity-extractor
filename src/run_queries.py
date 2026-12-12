@@ -3,10 +3,14 @@ import sqlite3
 from load_db import build
 
 
-def run(con, path="sql/queries.sql"):
+def load_queries(path="sql/queries.sql"):
+    """Split the .sql file into one string per query (queries are separated by a blank line)."""
     with open(path, encoding="utf-8") as f:
-        blocks = [b.strip() for b in f.read().split("\n\n") if b.strip()]
-    for block in blocks:
+        return [b.strip() for b in f.read().split("\n\n") if b.strip()]
+
+
+def run(con, path="sql/queries.sql"):
+    for block in load_queries(path):
         title = block.splitlines()[0].lstrip("- ")
         cur = con.execute(block)
         cols = [c[0] for c in cur.description]
