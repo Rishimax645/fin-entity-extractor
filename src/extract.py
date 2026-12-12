@@ -45,6 +45,7 @@ def parse_document(doc_id, body):
         "doc_date": dates[0] if dates else None,
         "due_date": dates[1] if len(dates) > 1 else None,
         "amount": amounts[0] if amounts else None,
+        "gst": amounts[1] if len(amounts) > 1 and not receipt else 0.0,
     }
 
 

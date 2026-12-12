@@ -16,8 +16,8 @@ def build(db_path=DB, src="data/sample_docs.txt"):
     for r in records:
         if r["doc_type"] == "invoice":
             con.execute(
-                "INSERT INTO invoices VALUES (?,?,?,?,?,?)",
-                (r["doc_no"], ids[r["issuer"]], ids[r["recipient"]], r["doc_date"], r["due_date"], r["amount"]))
+                "INSERT INTO invoices VALUES (?,?,?,?,?,?,?)",
+                (r["doc_no"], ids[r["issuer"]], ids[r["recipient"]], r["doc_date"], r["due_date"], r["amount"], r["gst"]))
     for r in records:
         if r["doc_type"] == "receipt":
             con.execute("INSERT INTO payments VALUES (?,?,?,?)",

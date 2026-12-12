@@ -51,3 +51,10 @@ SELECT substr(issue_date, 1, 7) AS month, SUM(amount) AS billed
 FROM invoices
 GROUP BY month
 ORDER BY month;
+
+-- Q9. GST collected by each seller and effective tax rate
+SELECT s.name AS seller, SUM(i.gst) AS total_gst,
+       ROUND(100.0 * SUM(i.gst) / SUM(i.amount), 2) AS gst_rate_pct
+FROM invoices i JOIN companies s ON s.company_id = i.seller_id
+GROUP BY s.name
+ORDER BY total_gst DESC;

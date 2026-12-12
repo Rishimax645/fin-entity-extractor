@@ -7,6 +7,7 @@ def test_helpers():
 
 def test_extract():
     recs = extract_all("data/sample_docs.txt")
-    assert len(recs) == 6
+    assert len(recs) == 9
+    assert recs[0]["gst"] == 8100.0 and recs[2]["gst"] == 0.0
     assert recs[0]["issuer"] == "Apex Traders Pvt Ltd"
     assert recs[2]["doc_type"] == "receipt" and recs[2]["ref_invoice"] == "INV-1001"
