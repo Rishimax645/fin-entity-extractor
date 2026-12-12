@@ -11,12 +11,15 @@ FROM invoices i JOIN companies s ON s.company_id = i.seller_id
 GROUP BY s.name
 ORDER BY total_billed DESC;
 
--- Q3. Outstanding balance per invoice (LEFT JOIN keeps unpaid invoices)
+-- Q3. Outstanding balance per invoice after payments and credit notes (correlated subqueries)
 SELECT i.invoice_no, i.amount,
-       COALESCE(SUM(p.amount), 0)            AS paid,
-       i.amount - COALESCE(SUM(p.amount), 0) AS balance
-FROM invoices i LEFT JOIN payments p ON p.invoice_no = i.invoice_no
-GROUP BY i.invoice_no, i.amount;
+       COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.invoice_no = i.invoice_no), 0)     AS paid,
+       COALESCE((SELECT SUM(c.amount) FROM credit_notes c WHERE c.invoice_no = i.invoice_no), 0) AS credited,
+       i.amount
+         - COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.invoice_no = i.invoice_no), 0)
+         - COALESCE((SELECT SUM(c.amount) FROM credit_notes c WHERE c.invoice_no = i.invoice_no), 0) AS balance
+FROM invoices i
+ORDER BY i.invoice_no;
 
 -- Q4. Invoices with no payment at all (subquery with NOT IN)
 SELECT invoice_no, amount, due_date
@@ -34,17 +37,18 @@ SELECT p.receipt_no, p.invoice_no, i.due_date, p.paid_date
 FROM payments p JOIN invoices i ON i.invoice_no = p.invoice_no
 WHERE p.paid_date > i.due_date;
 
--- Q7. Buyers ranked by how much they owe (CTE + window function)
-WITH owed AS (
+-- Q7. Buyers ranked by how much they still owe (CTE + window function)
+WITH balances AS (
     SELECT i.buyer_id,
-           SUM(i.amount) - COALESCE((SELECT SUM(p.amount) FROM payments p
-                                     JOIN invoices x ON x.invoice_no = p.invoice_no
-                                     WHERE x.buyer_id = i.buyer_id), 0) AS balance
-    FROM invoices i GROUP BY i.buyer_id
+           i.amount
+             - COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.invoice_no = i.invoice_no), 0)
+             - COALESCE((SELECT SUM(c.amount) FROM credit_notes c WHERE c.invoice_no = i.invoice_no), 0) AS balance
+    FROM invoices i
 )
-SELECT c.name AS buyer, o.balance,
-       RANK() OVER (ORDER BY o.balance DESC) AS rank_by_balance
-FROM owed o JOIN companies c ON c.company_id = o.buyer_id;
+SELECT c.name AS buyer, SUM(b.balance) AS owed,
+       RANK() OVER (ORDER BY SUM(b.balance) DESC) AS rank_by_owed
+FROM balances b JOIN companies c ON c.company_id = b.buyer_id
+GROUP BY c.name;
 
 -- Q8. Monthly billing totals (string functions on dates)
 SELECT substr(issue_date, 1, 7) AS month, SUM(amount) AS billed
@@ -58,3 +62,10 @@ SELECT s.name AS seller, SUM(i.gst) AS total_gst,
 FROM invoices i JOIN companies s ON s.company_id = i.seller_id
 GROUP BY s.name
 ORDER BY total_gst DESC;
+
+-- Q10. Credit notes with the invoice and reason
+SELECT c.credit_no, c.invoice_no, b.name AS buyer, c.amount, c.reason
+FROM credit_notes c
+JOIN invoices i  ON i.invoice_no = c.invoice_no
+JOIN companies b ON b.company_id = i.buyer_id
+ORDER BY c.issue_date;

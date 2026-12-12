@@ -5,6 +5,7 @@ DOC_SPLIT = re.compile(r"=== DOC (\d+) ===")
 PATTERNS = {
     "invoice_no": re.compile(r"\bINV-\d+\b"),
     "receipt_no": re.compile(r"\bRCT-\d+\b"),
+    "credit_no": re.compile(r"\bCRN-\d+\b"),
     "date": re.compile(r"\b\d{2}/\d{2}/\d{4}\b"),
     "amount": re.compile(r"Rs\s?([\d,]+(?:\.\d{2})?)"),
 }
@@ -34,18 +35,27 @@ def parse_document(doc_id, body):
     dates = [to_iso(d) for d in PATTERNS["date"].findall(body)]
     amounts = [to_number(a) for a in PATTERNS["amount"].findall(body)]
     receipt = PATTERNS["receipt_no"].search(body)
+    credit = PATTERNS["credit_no"].search(body)
     invoices = PATTERNS["invoice_no"].findall(body)
+    if receipt:
+        doc_type, doc_no = "receipt", receipt.group()
+    elif credit:
+        doc_type, doc_no = "credit_note", credit.group()
+    else:
+        doc_type, doc_no = "invoice", invoices[0]
+    reason = re.search(r"for (?:a )?([a-z ]+)\.$", body) if credit else None
     return {
         "doc_id": doc_id,
-        "doc_type": "receipt" if receipt else "invoice",
-        "doc_no": receipt.group() if receipt else invoices[0],
-        "ref_invoice": invoices[0] if receipt else None,
+        "doc_type": doc_type,
+        "doc_no": doc_no,
+        "ref_invoice": invoices[0] if doc_type != "invoice" else None,
+        "reason": reason.group(1) if reason else None,
         "issuer": issuer,
         "recipient": recipient,
         "doc_date": dates[0] if dates else None,
         "due_date": dates[1] if len(dates) > 1 else None,
         "amount": amounts[0] if amounts else None,
-        "gst": amounts[1] if len(amounts) > 1 and not receipt else 0.0,
+        "gst": amounts[1] if len(amounts) > 1 and doc_type == "invoice" else 0.0,
     }
 
 

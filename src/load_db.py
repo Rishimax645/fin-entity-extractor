@@ -22,6 +22,10 @@ def build(db_path=DB, src="data/sample_docs.txt"):
         if r["doc_type"] == "receipt":
             con.execute("INSERT INTO payments VALUES (?,?,?,?)",
                         (r["doc_no"], r["ref_invoice"], r["doc_date"], r["amount"]))
+    for r in records:
+        if r["doc_type"] == "credit_note":
+            con.execute("INSERT INTO credit_notes VALUES (?,?,?,?,?)",
+                        (r["doc_no"], r["ref_invoice"], r["doc_date"], r["amount"], r["reason"]))
     con.commit()
     return con
 

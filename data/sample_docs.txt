@@ -16,3 +16,7 @@ Invoice INV-1005 issued by Apex Traders Pvt Ltd to Nova Retail on 05/05/2025. Am
 Invoice INV-1006 issued by Zenith Supplies Ltd to Bluewave Foods on 14/05/2025. Amount due: Rs 88,000.00. GST: Rs 15,840.00. Payment due by 13/06/2025.
 === DOC 9 ===
 Receipt RCT-2003 from Nova Retail to Apex Traders Pvt Ltd dated 25/05/2025 for Rs 54,000.00 against INV-1005.
+=== DOC 10 ===
+Credit note CRN-3001 issued by Zenith Supplies Ltd to Nova Retail dated 20/04/2025 for Rs 8,250.50 against INV-1003 for returned goods.
+=== DOC 11 ===
+Credit note CRN-3002 issued by Apex Traders Pvt Ltd to Bluewave Foods dated 22/04/2025 for Rs 10,500.00 against INV-1002 for a pricing error.

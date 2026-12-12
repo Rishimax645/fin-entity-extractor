@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS credit_notes;
 DROP TABLE IF EXISTS payments;
 DROP TABLE IF EXISTS invoices;
 DROP TABLE IF EXISTS companies;
@@ -22,4 +23,12 @@ CREATE TABLE payments (
     invoice_no  TEXT NOT NULL REFERENCES invoices(invoice_no),
     paid_date   TEXT NOT NULL,
     amount      REAL NOT NULL CHECK (amount > 0)
+);
+
+CREATE TABLE credit_notes (
+    credit_no   TEXT PRIMARY KEY,
+    invoice_no  TEXT NOT NULL REFERENCES invoices(invoice_no),
+    issue_date  TEXT NOT NULL,
+    amount      REAL NOT NULL CHECK (amount > 0),
+    reason      TEXT
 );
